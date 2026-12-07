@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1040" width="800" height="1040">
+  <defs>
+    <linearGradient id="menuBg2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <linearGradient id="barBand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7C2D12"/>
+      <stop offset="50%" stop-color="#C2410C"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="1040" fill="url(#menuBg2)" rx="16"/>
+  <rect x="20" y="20" width="760" height="1000" fill="none" stroke="#0077B6" stroke-width="3" rx="10"/>
+  <rect x="28" y="28" width="744" height="984" fill="none" stroke="#0284C7" stroke-width="1" stroke-dasharray="6,4" rx="8"/>
+
+  <!-- Header -->
+  <rect x="44" y="44" width="712" height="124" fill="url(#barBand)" rx="10"/>
+  <text x="400" y="90" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="2">SUNSET PALMS — TANDOOR &amp; BAR MENU</text>
+  <text x="400" y="120" font-family="Arial, sans-serif" font-size="14" fill="#FFEDD5" text-anchor="middle" letter-spacing="2">PRINTED MENU PAGE 2 OF 2 • GOA EXCISE BAR LICENSE: GOA-EXCISE-BAR-2026-412</text>
+  <text x="400" y="148" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#FEF08A" text-anchor="middle">OPEN DAILY 11:00 AM – 11:30 PM • AC LOUNGE • HERITAGE PORCH • BEACHFRONT DECK</text>
+
+  <!-- Section 1: Wood-Fired Tandoor & Grills -->
+  <rect x="52" y="196" width="696" height="36" fill="#023E8A" rx="6"/>
+  <text x="70" y="220" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF" letter-spacing="1.5">BEACHFRONT GRILLS &amp; TANDOOR PLATTERS</text>
+  <text x="730" y="220" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#BAE6FD" text-anchor="end">INR (₹)</text>
+
+  <rect x="64" y="252" width="14" height="14" fill="none" stroke="#DC2626" stroke-width="2" rx="2"/>
+  <circle cx="71" cy="259" r="4" fill="#DC2626"/>
+  <text x="90" y="264" font-family="Georgia, serif" font-size="19" font-weight="bold" fill="#0F172A">Whole Tandoori Red Snapper (Market Catch)</text>
+  <text x="730" y="264" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#023E8A" text-anchor="end">₹ 850</text>
+  <text x="90" y="286" font-family="Arial, sans-serif" font-size="13" fill="#475569">Charcoal-roasted fresh snapper with coastal spices, pickled onions &amp; mint chutney</text>
+  <line x1="64" y1="304" x2="736" y2="304" stroke="#CBD5E1" stroke-width="1"/>
+
+  <rect x="64" y="324" width="14" height="14" fill="none" stroke="#DC2626" stroke-width="2" rx="2"/>
+  <circle cx="71" cy="331" r="4" fill="#DC2626"/>
+  <text x="90" y="336" font-family="Georgia, serif" font-size="19" font-weight="bold" fill="#0F172A">Goan Seafood Platter for Two</text>
+  <text x="730" y="336" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#023E8A" text-anchor="end">₹ 1,290</text>
+  <text x="90" y="358" font-family="Arial, sans-serif" font-size="13" fill="#475569">Kingfish rava fry, calamari rings, tiger prawns, butter garlic crab &amp; fries</text>
+  <line x1="64" y1="376" x2="736" y2="376" stroke="#CBD5E1" stroke-width="1"/>
+
+  <rect x="64" y="396" width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2" rx="2"/>
+  <circle cx="71" cy="403" r="4" fill="#16A34A"/>
+  <text x="90" y="408" font-family="Georgia, serif" font-size="19" font-weight="bold" fill="#0F172A">Smoked Tandoori Veg Mezze Platter</text>
+  <text x="730" y="408" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#065F46" text-anchor="end">₹ 640</text>
+  <text x="90" y="430" font-family="Arial, sans-serif" font-size="13" fill="#475569">Malai broccoli, cafreal paneer, stuffed mushrooms, garlic naan &amp; dips</text>
+
+  <!-- Section 2: Goa Craft Beers & Sunset Cocktails -->
+  <rect x="52" y="476" width="696" height="36" fill="#0F172A" rx="6"/>
+  <text x="70" y="500" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#FDE68A" letter-spacing="1.5">GOA CRAFT BEERS &amp; SUNSET COCKTAILS (21+ ONLY)</text>
+  <text x="730" y="500" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#94A3B8" text-anchor="end">INR (₹)</text>
+
+  <text x="70" y="544" font-family="Georgia, serif" font-size="19" font-weight="bold" fill="#0F172A">Goa Craft Wheat Beer (Pint / 330ml)</text>
+  <text x="730" y="544" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#C2410C" text-anchor="end">₹ 220</text>
+  <text x="70" y="566" font-family="Arial, sans-serif" font-size="13" fill="#475569">Locally brewed chilled Belgian-style Goa wheat beer with citrus notes</text>
+  <line x1="64" y1="584" x2="736" y2="584" stroke="#CBD5E1" stroke-width="1"/>
+
+  <text x="70" y="608" font-family="Georgia, serif" font-size="19" font-weight="bold" fill="#0F172A">Kokum Gin &amp; Tonic</text>
+  <text x="730" y="608" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#C2410C" text-anchor="end">₹ 450</text>
+  <text x="70" y="630" font-family="Arial, sans-serif" font-size="13" fill="#475569">Goan botanical craft gin layered over artisanal kokum reduction &amp; tonic</text>
+  <line x1="64" y1="648" x2="736" y2="648" stroke="#CBD5E1" stroke-width="1"/>
+
+  <text x="70" y="672" font-family="Georgia, serif" font-size="19" font-weight="bold" fill="#0F172A">Fresh Tender Coconut Water (Nariyal Pani)</text>
+  <text x="730" y="672" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#065F46" text-anchor="end">₹ 110</text>
+  <text x="70" y="694" font-family="Arial, sans-serif" font-size="13" fill="#475569">Chilled coastal green coconut harvested fresh daily from Bardez farms</text>
+
+  <!-- Tourist Amenities Box -->
+  <rect x="52" y="746" width="696" height="190" fill="#FFFFFF" stroke="#0077B6" stroke-width="1.5" rx="10"/>
+  <text x="400" y="782" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#023E8A" text-anchor="middle" letter-spacing="1">VERIFIED TOURIST AMENITIES &amp; TRANSPARENT PRICING GUARANTEE</text>
+  <text x="80" y="818" font-family="Arial, sans-serif" font-size="13" fill="#334155">• 12 Monitored Luggage Cloakroom Lockers (Safe beach storage for bags &amp; helmets)</text>
+  <text x="80" y="846" font-family="Arial, sans-serif" font-size="13" fill="#334155">• Dedicated Vehicle Parking: 24 Two-Wheeler + 10 Four-Wheeler + 2 Bus/Tempo Bays</text>
+  <text x="80" y="874" font-family="Arial, sans-serif" font-size="13" fill="#334155">• 10% Instant Discount for Verified goa.app Eco Trash-to-Pass &amp; Table Bookings</text>
+  <text x="80" y="902" font-family="Arial, sans-serif" font-size="13" fill="#334155">• UPI / Cards / Apple Pay Accepted • Free High-Speed Wi-Fi • Wheelchair Accessible</text>
+
+  <rect x="44" y="968" width="712" height="32" fill="#E0F2FE" rx="6"/>
+  <text x="400" y="989" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#023E8A" text-anchor="middle">Sunset Palms Beach Shack • Anjuna Cliff Road, North Goa • WhatsApp: +91 832 248 9110</text>
+</svg>

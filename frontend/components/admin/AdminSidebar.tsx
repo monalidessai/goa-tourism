@@ -14,20 +14,31 @@ import {
   Palmtree,
   LogOut,
   ShieldAlert,
+  UtensilsCrossed,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useAuthStore } from '@/lib/stores/authStore'
+import { useRestaurantStore } from '@/lib/stores/restaurantStore'
 import { toast } from 'sonner'
 
 export function AdminSidebar() {
   const pathname = usePathname()
   const router = useRouter()
   const { user, clearAuth } = useAuthStore()
+  const pendingRestaurantsCount = useRestaurantStore(
+    (s) => s.partnerSubmissions.filter((r) => r.status === 'pending').length
+  )
 
   const links = [
     { label: 'Overview', href: '/admin', icon: LayoutDashboard },
     { label: 'Users', href: '/admin/users', icon: Users },
     { label: 'Places Moderation', href: '/admin/places', icon: MapPin },
+    {
+      label: 'Restaurants / Dining Approval',
+      href: '/admin/restaurants',
+      icon: UtensilsCrossed,
+      badge: pendingRestaurantsCount > 0 ? pendingRestaurantsCount : undefined,
+    },
     { label: 'Reported Issues', href: '/admin/issues', icon: AlertCircle },
     { label: 'Content Management', href: '/admin/content', icon: FileText },
     { label: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
@@ -77,14 +88,25 @@ export function AdminSidebar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
                   isActive
                     ? 'bg-[#0077B6] text-white shadow-sm shadow-blue-500/20'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
-                <Icon className="h-4 w-4 flex-shrink-0" />
-                {link.label}
+                <span className="flex items-center gap-3 min-w-0">
+                  <Icon className="h-4 w-4 flex-shrink-0" />
+                  <span className="truncate">{link.label}</span>
+                </span>
+                {'badge' in link && link.badge ? (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
+                      isActive ? 'bg-white text-[#0077B6]' : 'bg-[#EA580C] text-white'
+                    }`}
+                  >
+                    {link.badge}
+                  </span>
+                ) : null}
               </Link>
             )
           })}

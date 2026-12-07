@@ -9,12 +9,14 @@ import {
   Store, MapPin, Phone, Mail, Clock, Image,
   Loader2, CheckCircle2, AlertCircle, Save,
   TrendingUp, Eye, Star, Sparkles, ExternalLink, ArrowUpRight,
+  UtensilsCrossed, FileSpreadsheet,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { Database } from '@/lib/supabase/types'
+import { RestaurantPartnerPortal } from '@/components/partner/RestaurantPartnerPortal'
 
 type Place = Database['public']['Tables']['places']['Row']
 
@@ -40,6 +42,7 @@ export function PlaceDashboardClient() {
   const [saving, setSaving] = useState(false)
   const [myPlace, setMyPlace] = useState<Place | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
+  const [activePortalTab, setActivePortalTab] = useState<'place' | 'restaurant'>('place')
 
   const {
     register,
@@ -79,10 +82,19 @@ export function PlaceDashboardClient() {
 
   useEffect(() => {
     const init = async () => {
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search)
+        if (params.get('tab') === 'restaurant') {
+          setActivePortalTab('restaurant')
+        }
+      }
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       if (user) {
         setUserId(user.id)
+        if (user.user_metadata?.partner_domain === 'restaurant') {
+          setActivePortalTab('restaurant')
+        }
         await fetchMyPlace(user.id)
       }
       setLoading(false)
@@ -163,7 +175,40 @@ export function PlaceDashboardClient() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
+      {/* Place Owner Domain Switcher */}
+      <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200 w-fit">
+        <button
+          type="button"
+          onClick={() => setActivePortalTab('place')}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all ${
+            activePortalTab === 'place'
+              ? 'bg-white text-slate-900 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Store className="h-4 w-4 text-[#0077B6]" />
+          Place / Attraction Profile
+        </button>
+        <button
+          type="button"
+          onClick={() => setActivePortalTab('restaurant')}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all ${
+            activePortalTab === 'restaurant'
+              ? 'bg-[#EA580C] text-white shadow-sm'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <UtensilsCrossed className="h-4 w-4" />
+          Option B: Restaurant &amp; Shack Excel Templates
+          <FileSpreadsheet className="h-3.5 w-3.5 opacity-80" />
+        </button>
+      </div>
+
+      {activePortalTab === 'restaurant' ? (
+        <RestaurantPartnerPortal />
+      ) : (
+        <div className="max-w-4xl space-y-6">
       {/* Header & Quick Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -346,6 +391,8 @@ export function PlaceDashboardClient() {
         <p>3. Once approved, your place goes <strong>live and visible</strong> to all Goa tourists.</p>
         <p>4. You can update details anytime — changes go back to review.</p>
       </div>
+        </div>
+      )}
     </div>
   )
 }

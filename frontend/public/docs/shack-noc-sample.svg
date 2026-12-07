@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" width="800" height="540">
+  <rect width="800" height="540" fill="#FFF7ED"/>
+  <rect x="20" y="20" width="760" height="500" rx="12" fill="#FFFFFF" stroke="#EA580C" stroke-width="4"/>
+  <rect x="30" y="30" width="740" height="90" rx="6" fill="#EA580C"/>
+  <text x="400" y="64" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="900">DEPARTMENT OF TOURISM — GOVERNMENT OF GOA</text>
+  <text x="400" y="88" text-anchor="middle" fill="#FFEDD5" font-family="Arial, sans-serif" font-size="13" font-weight="800">OFFICIAL BEACH SHACK ALLOTMENT &amp; VILLAGE PANCHAYAT NOC</text>
+  <text x="400" y="108" text-anchor="middle" fill="#FEF08A" font-family="Arial, sans-serif" font-size="11" font-weight="700">Paryatan Bhavan, Patto, Panaji — Goa 403001</text>
+  <rect x="52" y="140" width="696" height="52" rx="8" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.5"/>
+  <text x="72" y="161" fill="#C2410C" font-family="Arial, sans-serif" font-size="11" font-weight="800">ALLOTMENT PERMIT / NOC REF</text>
+  <text x="72" y="182" fill="#0F172A" font-family="Courier New, monospace" font-size="20" font-weight="900">GTDC-SHACK-2026-8841</text>
+  <text x="728" y="161" text-anchor="end" fill="#C2410C" font-family="Arial, sans-serif" font-size="11" font-weight="800">ALLOTTED BEACH PLOT</text>
+  <text x="728" y="182" text-anchor="end" fill="#0F172A" font-family="Arial, sans-serif" font-size="18" font-weight="900">ANJUNA PLOT S-14</text>
+  <text x="56" y="228" fill="#64748B" font-family="Arial, sans-serif" font-size="12" font-weight="700">Allottee / Shack Name:</text>
+  <text x="290" y="228" fill="#0F172A" font-family="Arial, sans-serif" font-size="15" font-weight="900">SUNSET PALMS BEACH SHACK (Rohan Naik)</text>
+  <line x1="52" y1="244" x2="748" y2="244" stroke="#E2E8F0"/>
+  <text x="56" y="274" fill="#64748B" font-family="Arial, sans-serif" font-size="12" font-weight="700">Village Panchayat &amp; Taluka:</text>
+  <text x="290" y="274" fill="#0F172A" font-family="Arial, sans-serif" font-size="13" font-weight="700">Village Panchayat Anjuna-Caisua, Bardez, North Goa</text>
+  <line x1="52" y1="290" x2="748" y2="290" stroke="#E2E8F0"/>
+  <text x="56" y="320" fill="#64748B" font-family="Arial, sans-serif" font-size="12" font-weight="700">GPS Coordinates Verified:</text>
+  <text x="290" y="320" fill="#047857" font-family="Courier New, monospace" font-size="14" font-weight="800">15.5736° N, 73.7407° E (CRZ Compliant)</text>
+  <line x1="52" y1="336" x2="748" y2="336" stroke="#E2E8F0"/>
+  <text x="56" y="366" fill="#64748B" font-family="Arial, sans-serif" font-size="12" font-weight="700">Tourist Season Validity:</text>
+  <text x="290" y="366" fill="#0F172A" font-family="Arial, sans-serif" font-size="14" font-weight="800">October 2026 — May 2027 (Approved)</text>
+  <circle cx="135" cy="442" r="46" fill="#FFEDD5" stroke="#EA580C" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <text x="135" y="438" text-anchor="middle" fill="#C2410C" font-family="Arial, sans-serif" font-size="11" font-weight="900">GOA TOURISM</text>
+  <text x="135" y="454" text-anchor="middle" fill="#9A3412" font-family="Arial, sans-serif" font-size="10" font-weight="700">NOC APPROVED</text>
+  <text x="736" y="446" text-anchor="end" fill="#0F172A" font-family="Arial, sans-serif" font-size="13" font-weight="800">Director of Tourism, Government of Goa</text>
+  <text x="736" y="466" text-anchor="end" fill="#64748B" font-family="Arial, sans-serif" font-size="11">Sample Goa Shack Allotment &amp; Panchayat NOC</text>
+</svg>

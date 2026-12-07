@@ -30,6 +30,11 @@ import {
   Camera,
   Maximize2,
   Compass,
+  Volume2,
+  Luggage,
+  Bike,
+  Leaf,
+  QrCode,
 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -39,13 +44,71 @@ import {
   RestaurantDetail,
   RESTAURANTS_DATA,
   DishItem,
+  getRestaurantEnrichment,
 } from '@/lib/data/restaurantsData'
+import {
+  useRestaurantStore,
+  type FloorTable,
+} from '@/lib/stores/restaurantStore'
+import { RestaurantFloorPlanSVG } from '@/components/restaurants/RestaurantFloorPlanSVG'
+import { RestaurantAITools } from '@/components/restaurants/RestaurantAITools'
+import { TableBookingModal } from '@/components/restaurants/TableBookingModal'
+import { RestaurantLiveCrowd } from '@/components/restaurants/RestaurantLiveCrowd'
 
 interface Props {
   restaurant: RestaurantDetail
+  requestedSlug?: string
 }
 
-export function RestaurantDetailClient({ restaurant }: Props) {
+export function RestaurantDetailClient({ restaurant: initialRestaurant, requestedSlug }: Props) {
+  const { setTableStatus, addBookedPass, ecoVoucherPercent, partnerSubmissions } =
+    useRestaurantStore()
+
+  // If the requested route matches an Admin-approved partner restaurant, render ITS exact data!
+  const matchedPartner = requestedSlug
+    ? partnerSubmissions.find(
+        (p) =>
+          p.status === 'approved' &&
+          (p.slug === requestedSlug || p.id === requestedSlug)
+      )
+    : undefined
+
+  const restaurant: RestaurantDetail = matchedPartner
+    ? {
+        ...initialRestaurant,
+        id: matchedPartner.id,
+        slug: matchedPartner.slug,
+        name: matchedPartner.name,
+        tagline: `${matchedPartner.categoryLabel} in ${matchedPartner.beachOrLocality || matchedPartner.region}`,
+        about: matchedPartner.description || initialRestaurant.about,
+        category: matchedPartner.category,
+        categoryLabel: matchedPartner.categoryLabel,
+        cuisine: (matchedPartner.cuisines || 'Goan Coastal')
+          .split(',')
+          .map((c) => c.trim())
+          .filter(Boolean),
+        location: `${matchedPartner.beachOrLocality || matchedPartner.address}, ${matchedPartner.region}`,
+        fullAddress: matchedPartner.address,
+        landmark: matchedPartner.landmark || matchedPartner.region,
+        region: matchedPartner.region,
+        priceForTwo: matchedPartner.costForTwo || '₹1,200',
+        featuredOffer: matchedPartner.partnerOfferDiscount || 'Flat 15% Off',
+        image:
+          matchedPartner.placeImages?.[0] ||
+          matchedPartner.uploadedImages?.[0] ||
+          matchedPartner.image,
+        gallery:
+          matchedPartner.placeImages && matchedPartner.placeImages.length > 0
+            ? matchedPartner.placeImages
+            : matchedPartner.uploadedImages || [matchedPartner.image],
+        openingHours: matchedPartner.openingHours || '10:00 AM – 11:30 PM',
+        phone: matchedPartner.phone,
+        whatsapp: matchedPartner.reservationWhatsapp || matchedPartner.phone,
+        menu: matchedPartner.menu.length > 0 ? matchedPartner.menu : initialRestaurant.menu,
+      }
+    : initialRestaurant
+
+  const menuCardImages = matchedPartner?.menuCardImages || []
   const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [activeMediaTab, setActiveMediaTab] = useState<'photos' | 'menu'>('photos')
   const [selectedMenuCategory, setSelectedMenuCategory] = useState<string>('all')
@@ -63,6 +126,27 @@ export function RestaurantDetailClient({ restaurant }: Props) {
   const [bookingGuests, setBookingGuests] = useState('2')
   const [seatingPreference, setSeatingPreference] = useState('Indoor AC')
   const [isBooked, setIsBooked] = useState(false)
+  const [confirmedPassId, setConfirmedPassId] = useState('')
+  const [selectedTable, setSelectedTable] = useState<FloorTable | null>(null)
+  const [isTableBookingModalOpen, setIsTableBookingModalOpen] = useState(false)
+  const [reserveCloakroom, setReserveCloakroom] = useState(false)
+  const [applyEcoVoucher, setApplyEcoVoucher] = useState(false)
+
+  const enrichment = matchedPartner
+    ? {
+        ...getRestaurantEnrichment(restaurant.id, restaurant.category),
+        vibe: matchedPartner.vibe,
+        soundLevelDb: matchedPartner.soundLevelDb,
+        fssaiLicense: matchedPartner.fssaiLicense,
+        hasLuggageCloakroom: matchedPartner.hasLuggageCloakroom,
+        cloakroomLockers: matchedPartner.cloakroomLockers,
+        hasScooterParking: matchedPartner.hasScooterParking,
+        scooterParkingBays: matchedPartner.scooterParkingBays,
+        acceptsEcoVoucher: matchedPartner.acceptsEcoVoucher,
+        lat: matchedPartner.latitude,
+        lng: matchedPartner.longitude,
+      }
+    : getRestaurantEnrichment(restaurant.id, restaurant.category)
 
   // Review Form
   const [newReviewAuthor, setNewReviewAuthor] = useState('')
@@ -135,9 +219,43 @@ export function RestaurantDetailClient({ restaurant }: Props) {
 
   const handleReserveTable = (e: React.FormEvent) => {
     e.preventDefault()
+    const passId = `GOA-${Math.floor(100000 + Math.random() * 900000)}`
+    setConfirmedPassId(passId)
     setIsBooked(true)
-    toast.success('Table reserved successfully!', {
-      description: `Party of ${bookingGuests} booked for ${bookingDate} at ${bookingTime} (${seatingPreference}). ${restaurant.featuredOffer} applied!`,
+
+    if (selectedTable) {
+      setTableStatus(restaurant.id, selectedTable.id, 'reserved')
+    }
+
+    const preOrderItems = Object.entries(orderItems)
+      .map(([id, qty]) => {
+        const dish = restaurant.menu.find((d) => d.id === id)
+        return dish ? { name: dish.name, qty, price: dish.price } : null
+      })
+      .filter(Boolean) as { name: string; qty: number; price: number }[]
+
+    addBookedPass({
+      passId,
+      restaurantId: restaurant.id,
+      restaurantName: restaurant.name,
+      restaurantLocation: restaurant.location,
+      date: bookingDate,
+      time: bookingTime,
+      guests: bookingGuests,
+      tableLabel: selectedTable?.label,
+      tableZone: selectedTable?.zone,
+      seatingPreference: selectedTable ? `${selectedTable.zone} (Table ${selectedTable.label})` : seatingPreference,
+      preOrderItems,
+      preOrderTotal: finalTotal,
+      ecoDiscountApplied: applyEcoVoucher,
+      cloakroomReserved: reserveCloakroom,
+      createdAt: new Date().toISOString(),
+    })
+
+    toast.success(`Table reserved! Offline Pass ${passId} saved.`, {
+      description: `Party of ${bookingGuests} booked for ${bookingDate} at ${bookingTime}${
+        selectedTable ? ` • Table ${selectedTable.label} (${selectedTable.zone})` : ''
+      }.`,
     })
   }
 
@@ -195,7 +313,11 @@ export function RestaurantDetailClient({ restaurant }: Props) {
     return sum + (dish ? dish.price * qty : 0)
   }, 0)
   const discountAmount = Math.round(rawSubtotal * ((restaurant.discountPercent || 15) / 100))
-  const finalTotal = Math.max(0, rawSubtotal - discountAmount)
+  const ecoDiscountAmount =
+    applyEcoVoucher && enrichment.acceptsEcoVoucher
+      ? Math.round((rawSubtotal - discountAmount) * (ecoVoucherPercent / 100))
+      : 0
+  const finalTotal = Math.max(0, rawSubtotal - discountAmount - ecoDiscountAmount)
 
   // Nearby restaurants
   const nearbyRestaurants = RESTAURANTS_DATA.filter((r) => r.id !== restaurant.id).slice(0, 3)
@@ -703,6 +825,32 @@ export function RestaurantDetailClient({ restaurant }: Props) {
                     ))}
                   </div>
 
+                  {/* Printed Menu Card Images (if uploaded by partner) */}
+                  {menuCardImages.length > 0 && (
+                    <div className="p-3.5 rounded-2xl bg-orange-50/50 border border-orange-200 space-y-2">
+                      <span className="text-[11px] font-extrabold uppercase text-[#EA580C] block">
+                        Official Printed Menu Card Images ({menuCardImages.length})
+                      </span>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        {menuCardImages.map((imgUrl, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setSelectedPhotoPreview(imgUrl)}
+                            className="h-24 rounded-xl overflow-hidden border border-orange-200 bg-white"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={imgUrl}
+                              alt={`Menu Page ${idx + 1}`}
+                              className="h-full w-full object-cover hover:scale-105 transition-transform"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Menu items list */}
                   <div className="space-y-3">
                     {filteredDishes.length === 0 ? (
@@ -717,6 +865,20 @@ export function RestaurantDetailClient({ restaurant }: Props) {
                             key={dish.id}
                             className="flex items-start justify-between gap-4 p-4 rounded-2xl border border-slate-100 hover:border-slate-200 transition-colors bg-white shadow-xs"
                           >
+                            {dish.image && (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedPhotoPreview(dish.image!)}
+                                className="h-20 w-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0"
+                              >
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={dish.image}
+                                  alt={dish.name}
+                                  className="h-full w-full object-cover hover:scale-105 transition-transform"
+                                />
+                              </button>
+                            )}
                             <div className="flex-1 space-y-1">
                               <div className="flex items-center gap-2">
                                 <div
@@ -777,34 +939,217 @@ export function RestaurantDetailClient({ restaurant }: Props) {
 
                   {/* Order Simulator Preview */}
                   {totalItemsCount > 0 && (
-                    <div className="p-4 rounded-2xl bg-orange-50 border border-orange-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
-                      <div>
-                        <span className="text-xs font-bold text-[#EA580C] block">
-                          {totalItemsCount} dishes selected for your table
-                        </span>
-                        <span className="text-xs text-slate-600">
-                          Subtotal: ₹{rawSubtotal} - Discount ({restaurant.discountPercent}%): ₹{discountAmount}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="text-right">
-                          <span className="text-[10px] text-slate-500 block uppercase font-bold">Estimated Bill</span>
-                          <span className="text-base font-black text-slate-900">₹{finalTotal}</span>
+                    <div className="p-4 rounded-2xl bg-orange-50 border border-orange-200 space-y-3 animate-in fade-in">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <span className="text-xs font-bold text-[#EA580C] block">
+                            {totalItemsCount} dishes pre-ordered for your table
+                          </span>
+                          <span className="text-xs text-slate-600">
+                            Subtotal: ₹{rawSubtotal} - Offer ({restaurant.discountPercent || 15}%): ₹{discountAmount}
+                            {ecoDiscountAmount > 0 ? ` - Eco Trash-to-Pass (${ecoVoucherPercent}%): ₹${ecoDiscountAmount}` : ''}
+                          </span>
                         </div>
-                        <Button
-                          onClick={() => {
-                            const widget = document.getElementById('reservation-widget')
-                            if (widget) widget.scrollIntoView({ behavior: 'smooth' })
-                          }}
-                          className="bg-[#EA580C] hover:bg-[#c2410c] text-white text-xs font-bold"
-                        >
-                          Proceed to Reserve
-                        </Button>
+                        <div className="flex items-center gap-3">
+                          <div className="text-right">
+                            <span className="text-[10px] text-slate-500 block uppercase font-bold">Estimated Bill</span>
+                            <span className="text-base font-black text-slate-900">₹{finalTotal}</span>
+                          </div>
+                          <Button
+                            onClick={() => {
+                              const widget = document.getElementById('reservation-widget')
+                              if (widget) widget.scrollIntoView({ behavior: 'smooth' })
+                            }}
+                            className="bg-[#EA580C] hover:bg-[#c2410c] text-white text-xs font-bold"
+                          >
+                            Proceed to Reserve
+                          </Button>
+                        </div>
                       </div>
+
+                      {enrichment.acceptsEcoVoucher && (
+                        <label className="flex items-center justify-between gap-2 pt-2 border-t border-orange-200/70 text-xs cursor-pointer">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-emerald-800">
+                            <Leaf className="h-3.5 w-3.5 text-emerald-600" />
+                            Apply Eco-Tourism Clean Beach Voucher (Extra {ecoVoucherPercent}% Off)
+                          </span>
+                          <input
+                            type="checkbox"
+                            checked={applyEcoVoucher}
+                            onChange={(e) => setApplyEcoVoucher(e.target.checked)}
+                            className="h-4 w-4 accent-emerald-600"
+                          />
+                        </label>
+                      )}
                     </div>
                   )}
                 </div>
               )}
+            </div>
+
+            {/* ═══════════════════════════════════════════════════════ */}
+            {/* 4B. LIVE VIBE-RADAR, CLOAKROOM & SCOOTER PARKING        */}
+            {/* ═══════════════════════════════════════════════════════ */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <div className="p-4 rounded-2xl border border-orange-200 bg-orange-50/50 space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#EA580C]">
+                  <Volume2 className="h-4 w-4" />
+                  Live Vibe-Radar
+                </div>
+                <p className="text-sm font-black text-slate-900">{enrichment.vibe}</p>
+                <p className="text-[11px] text-slate-600">
+                  Live Sound Index: <strong>{enrichment.soundLevelDb} dB</strong>
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl border border-sky-200 bg-sky-50/50 space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#0077B6]">
+                  <Luggage className="h-4 w-4" />
+                  Luggage Cloakroom
+                </div>
+                <p className="text-sm font-black text-slate-900">
+                  {enrichment.hasLuggageCloakroom
+                    ? `${enrichment.cloakroomLockers} Monitored Lockers`
+                    : 'Not Available'}
+                </p>
+                <p className="text-[11px] text-slate-600">
+                  {enrichment.hasLuggageCloakroom
+                    ? 'Verified secure bag storage while you dine or hit the beach'
+                    : 'Check nearby partner cafes for cloakroom storage'}
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/50 space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
+                  <Bike className="h-4 w-4" />
+                  Verified Scooter Parking
+                </div>
+                <p className="text-sm font-black text-slate-900">
+                  {enrichment.hasScooterParking
+                    ? `${enrichment.scooterParkingBays} Legal Parking Bays`
+                    : 'Street Parking Only'}
+                </p>
+                <p className="text-[11px] text-slate-600">
+                  No-tow legal two-wheeler bays verified by GoaSmart
+                </p>
+              </div>
+            </div>
+
+            {/* ═══════════════════════════════════════════════════════ */}
+            {/* 4B-2. LIVE CROWD DETECTION & OCCUPANCY RADAR            */}
+            {/* ═══════════════════════════════════════════════════════ */}
+            <div className="pt-2">
+              <RestaurantLiveCrowd
+                restaurantId={restaurant.id}
+                restaurantName={restaurant.name}
+                soundLevelDb={enrichment.soundLevelDb}
+              />
+            </div>
+
+            {/* ═══════════════════════════════════════════════════════ */}
+            {/* 4C. INTERACTIVE SVG 2D FLOOR PLAN (PICK EXACT TABLE)    */}
+            {/* ═══════════════════════════════════════════════════════ */}
+            <div className="pt-2">
+              <RestaurantFloorPlanSVG
+                restaurantId={restaurant.id}
+                mode="tourist"
+                selectedTableId={selectedTable?.id || null}
+                onSelectTable={(t) => {
+                  setSelectedTable(t)
+                  setSeatingPreference(t.zone)
+                  setBookingGuests(String(t.capacity))
+                  setIsTableBookingModalOpen(true)
+                }}
+              />
+            </div>
+
+            {/* Interactive Table Booking Modal (Outlook Calendar + Requirements + Menu) */}
+            <TableBookingModal
+              isOpen={isTableBookingModalOpen}
+              onClose={() => setIsTableBookingModalOpen(false)}
+              restaurant={restaurant}
+              table={selectedTable}
+              menuCardImages={menuCardImages}
+              enrichment={enrichment}
+              parkingCaps={
+                matchedPartner
+                  ? {
+                      twoWheeler: matchedPartner.scooterParkingBays || 0,
+                      fourWheeler: matchedPartner.fourWheelerParkingBays || 0,
+                      heavy: matchedPartner.heavyVehicleParkingBays || 0,
+                    }
+                  : undefined
+              }
+              ecoVoucherPercent={ecoVoucherPercent}
+              initialOrderItems={orderItems}
+              onUpdateOrderItems={(items) => setOrderItems(items)}
+              onConfirmBooking={(payload) => {
+                const passId = `GOA-${Math.floor(100000 + Math.random() * 900000)}`
+                setBookingDate(payload.dateLabel)
+                setBookingTime(payload.timeLabel)
+                setBookingGuests(payload.guests)
+                setReserveCloakroom(payload.reserveCloakroom)
+                setApplyEcoVoucher(payload.applyEcoVoucher)
+                setOrderItems(payload.orderItems)
+                setConfirmedPassId(passId)
+                setIsBooked(true)
+
+                if (selectedTable) {
+                  setTableStatus(restaurant.id, selectedTable.id, 'reserved')
+                }
+
+                const preOrderItems = Object.entries(payload.orderItems)
+                  .map(([id, qty]) => {
+                    const dish = restaurant.menu.find((d) => d.id === id)
+                    return dish ? { name: dish.name, qty, price: dish.price } : null
+                  })
+                  .filter(Boolean) as { name: string; qty: number; price: number }[]
+
+                addBookedPass({
+                  passId,
+                  restaurantId: restaurant.id,
+                  restaurantName: restaurant.name,
+                  restaurantLocation: restaurant.location,
+                  date: payload.dateLabel,
+                  time: payload.timeLabel,
+                  durationLabel: payload.durationLabel,
+                  guests: payload.guests,
+                  guestName: payload.guestName,
+                  guestPhone: payload.guestPhone,
+                  occasion: payload.occasion,
+                  specialReqs: payload.specialReqs,
+                  notes: payload.notes,
+                  parkingType: payload.parkingType,
+                  tableId: selectedTable?.id,
+                  tableLabel: selectedTable?.label,
+                  tableZone: selectedTable?.zone,
+                  seatingPreference: selectedTable
+                    ? `${selectedTable.floor || 'Ground Floor'} • ${selectedTable.section || selectedTable.zone} (Table ${selectedTable.label}, ${selectedTable.isAc ? 'AC' : 'Non-AC'})`
+                    : seatingPreference,
+                  preOrderItems,
+                  preOrderTotal: payload.finalTotal,
+                  ecoDiscountApplied: payload.applyEcoVoucher,
+                  cloakroomReserved: payload.reserveCloakroom,
+                  bookingStatus: 'confirmed',
+                  createdAt: new Date().toISOString(),
+                })
+
+                toast.success(`Table ${selectedTable?.label} booked! Offline Pass ${passId} generated.`, {
+                  description: `${payload.dateLabel} • ${payload.timeLabel} • ${payload.guests} Guests`,
+                })
+                return passId
+              }}
+            />
+
+            {/* ═══════════════════════════════════════════════════════ */}
+            {/* 4D. AI SAFETY, OCR BILL SCANNER & DISH STORYTELLER      */}
+            {/* ═══════════════════════════════════════════════════════ */}
+            <div className="pt-2">
+              <RestaurantAITools
+                restaurantName={restaurant.name}
+                menu={restaurant.menu}
+                enrichment={enrichment}
+              />
             </div>
 
             {/* Photo Lightbox Modal */}
@@ -966,13 +1311,33 @@ export function RestaurantDetailClient({ restaurant }: Props) {
                       <Check className="h-5 w-5 stroke-[3px]" />
                     </div>
                     <div>
-                      <h4 className="font-black text-sm text-emerald-950">Table Confirmed!</h4>
+                      <h4 className="font-black text-sm text-emerald-950">
+                        Table Confirmed &amp; Saved Offline!
+                      </h4>
                       <p className="text-xs text-emerald-800 mt-1">
-                        Reserved for {bookingGuests} guests on {bookingDate} at {bookingTime} ({seatingPreference}).
+                        Reserved for {bookingGuests} guests on {bookingDate} at {bookingTime} (
+                        {selectedTable ? `Table ${selectedTable.label} • ${selectedTable.zone}` : seatingPreference}
+                        ).
                       </p>
+                      {totalItemsCount > 0 && (
+                        <p className="text-[11px] font-bold text-[#EA580C] mt-1">
+                          Pre-Order Linked: {totalItemsCount} dishes (Est. ₹{finalTotal})
+                        </p>
+                      )}
+                      {reserveCloakroom && (
+                        <p className="text-[11px] font-bold text-[#0077B6] mt-0.5">
+                          🧳 Cloakroom Locker Reserved
+                        </p>
+                      )}
                     </div>
-                    <div className="text-[11px] bg-white p-2.5 rounded-xl border border-emerald-200 text-slate-700 font-mono">
-                      Booking Pass: GOA-{Math.floor(100000 + Math.random() * 900000)}
+                    <div className="bg-white p-3 rounded-xl border border-emerald-200 flex flex-col items-center gap-1.5">
+                      <QrCode className="h-14 w-14 text-slate-900" />
+                      <span className="text-[11px] text-slate-800 font-mono font-extrabold">
+                        Booking Pass: {confirmedPassId || 'GOA-849201'}
+                      </span>
+                      <span className="text-[10px] text-emerald-700 font-semibold">
+                        Offline-Ready QR Token • Saved to Dashboard
+                      </span>
                     </div>
                     <Button
                       onClick={() => setIsBooked(false)}
@@ -985,6 +1350,25 @@ export function RestaurantDetailClient({ restaurant }: Props) {
                   </div>
                 ) : (
                   <form onSubmit={handleReserveTable} className="space-y-4 text-xs">
+                    {selectedTable && (
+                      <div className="p-2.5 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-between">
+                        <div>
+                          <span className="text-[10px] font-bold uppercase text-[#EA580C] block">
+                            2D Floor Plan Table Selected
+                          </span>
+                          <span className="text-xs font-black text-slate-900">
+                            Table {selectedTable.label} ({selectedTable.zone} • {selectedTable.capacity} Seats)
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTable(null)}
+                          className="text-slate-400 hover:text-slate-700"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    )}
                     {/* Date */}
                     <div>
                       <label className="font-bold text-slate-700 block mb-1.5">Select Date</label>
@@ -1051,13 +1435,13 @@ export function RestaurantDetailClient({ restaurant }: Props) {
                     {/* Seating */}
                     <div>
                       <label className="font-bold text-slate-700 block mb-1.5">Seating Preference</label>
-                      <div className="grid grid-cols-2 gap-2">
-                        {['Indoor AC', 'Garden Terrace'].map((pref) => (
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {['AC Indoor', 'Non-AC Porch', 'Beachfront Deck'].map((pref) => (
                           <button
                             key={pref}
                             type="button"
                             onClick={() => setSeatingPreference(pref)}
-                            className={`py-2 rounded-xl border text-center font-semibold transition-colors ${
+                            className={`py-2 px-1 rounded-xl border text-center text-[11px] font-semibold transition-colors ${
                               seatingPreference === pref
                                 ? 'border-slate-900 bg-slate-900 text-white'
                                 : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
@@ -1068,6 +1452,22 @@ export function RestaurantDetailClient({ restaurant }: Props) {
                         ))}
                       </div>
                     </div>
+
+                    {/* Cloakroom Locker Add-on */}
+                    {enrichment.hasLuggageCloakroom && (
+                      <label className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-sky-50 border border-sky-200 cursor-pointer">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0077B6]">
+                          <Luggage className="h-3.5 w-3.5" />
+                          Reserve Cloakroom Locker ({enrichment.cloakroomLockers} free)
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={reserveCloakroom}
+                          onChange={(e) => setReserveCloakroom(e.target.checked)}
+                          className="h-4 w-4 accent-[#0077B6]"
+                        />
+                      </label>
+                    )}
 
                     <Button
                       type="submit"

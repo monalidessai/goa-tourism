@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 560" width="420" height="560">
+  <rect width="420" height="560" fill="#F1F5F9"/>
+  <rect x="20" y="16" width="380" height="528" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" rx="4"/>
+
+  <!-- Plain Thermal POS Header -->
+  <text x="210" y="54" font-family="Courier New, monospace" font-size="18" font-weight="bold" fill="#111827" text-anchor="middle">SUNSET PALMS BEACH SHACK</text>
+  <text x="210" y="74" font-family="Courier New, monospace" font-size="11" fill="#1F2937" text-anchor="middle">Anjuna Beach Plot S-14, North Goa 403509</text>
+  <text x="210" y="90" font-family="Courier New, monospace" font-size="10" fill="#374151" text-anchor="middle">GSTIN: 30AABCS1429B1Z5 | FSSAI: 10624001009988</text>
+  <text x="210" y="110" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#111827" text-anchor="middle">*** TAX INVOICE ***</text>
+
+  <line x1="36" y1="124" x2="384" y2="124" stroke="#6B7280" stroke-dasharray="4,3"/>
+
+  <text x="40" y="146" font-family="Courier New, monospace" font-size="11" fill="#1F2937">Bill No: SP-2026-4418</text>
+  <text x="380" y="146" font-family="Courier New, monospace" font-size="11" fill="#1F2937" text-anchor="end">Table: A1</text>
+  <text x="40" y="164" font-family="Courier New, monospace" font-size="11" fill="#1F2937">Date: 06-Dec-2026</text>
+  <text x="380" y="164" font-family="Courier New, monospace" font-size="11" fill="#1F2937" text-anchor="end">Time: 08:15 PM</text>
+
+  <line x1="36" y1="178" x2="384" y2="178" stroke="#6B7280" stroke-dasharray="4,3"/>
+
+  <!-- Column Headers -->
+  <text x="40" y="198" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#111827">ITEM DESCRIPTION</text>
+  <text x="285" y="198" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#111827" text-anchor="end">QTY</text>
+  <text x="380" y="198" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#111827" text-anchor="end">AMT (INR)</text>
+  <line x1="36" y1="208" x2="384" y2="208" stroke="#9CA3AF"/>
+
+  <!-- Line Items -->
+  <text x="40" y="234" font-family="Courier New, monospace" font-size="12" fill="#111827">Goan Kingfish Recheado</text>
+  <text x="285" y="234" font-family="Courier New, monospace" font-size="12" fill="#111827" text-anchor="end">1</text>
+  <text x="380" y="234" font-family="Courier New, monospace" font-size="12" font-weight="bold" fill="#111827" text-anchor="end">₹520</text>
+
+  <text x="40" y="264" font-family="Courier New, monospace" font-size="12" fill="#111827">Crispy Mushroom Xacuti Bites</text>
+  <text x="285" y="264" font-family="Courier New, monospace" font-size="12" fill="#111827" text-anchor="end">1</text>
+  <text x="380" y="264" font-family="Courier New, monospace" font-size="12" font-weight="bold" fill="#111827" text-anchor="end">₹290</text>
+
+  <text x="40" y="294" font-family="Courier New, monospace" font-size="12" fill="#111827">Kokum Sunset Cooler</text>
+  <text x="285" y="294" font-family="Courier New, monospace" font-size="12" fill="#111827" text-anchor="end">1</text>
+  <text x="380" y="294" font-family="Courier New, monospace" font-size="12" font-weight="bold" fill="#111827" text-anchor="end">₹160</text>
+
+  <line x1="36" y1="316" x2="384" y2="316" stroke="#6B7280" stroke-dasharray="4,3"/>
+
+  <!-- Totals -->
+  <text x="40" y="342" font-family="Courier New, monospace" font-size="12" fill="#1F2937">Sub Total</text>
+  <text x="380" y="342" font-family="Courier New, monospace" font-size="12" fill="#1F2937" text-anchor="end">₹970</text>
+
+  <text x="40" y="366" font-family="Courier New, monospace" font-size="12" fill="#1F2937">CGST (2.5%)</text>
+  <text x="380" y="366" font-family="Courier New, monospace" font-size="12" fill="#1F2937" text-anchor="end">₹24</text>
+
+  <text x="40" y="390" font-family="Courier New, monospace" font-size="12" fill="#1F2937">SGST (2.5%)</text>
+  <text x="380" y="390" font-family="Courier New, monospace" font-size="12" fill="#1F2937" text-anchor="end">₹25</text>
+
+  <line x1="36" y1="414" x2="384" y2="414" stroke="#111827" stroke-width="1.5"/>
+
+  <text x="40" y="446" font-family="Courier New, monospace" font-size="16" font-weight="bold" fill="#111827">GRAND TOTAL</text>
+  <text x="380" y="446" font-family="Courier New, monospace" font-size="16" font-weight="bold" fill="#111827" text-anchor="end">₹1,019</text>
+
+  <line x1="36" y1="466" x2="384" y2="466" stroke="#6B7280" stroke-dasharray="4,3"/>
+
+  <text x="210" y="498" font-family="Courier New, monospace" font-size="11" fill="#374151" text-anchor="middle">Paid via UPI • Ref #406189221</text>
+  <text x="210" y="520" font-family="Courier New, monospace" font-size="10" fill="#6B7280" text-anchor="middle">Thank you for dining with us! Visit again.</text>
+</svg>

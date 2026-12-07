@@ -102,6 +102,7 @@ export default function UserLayout({
     { label: 'Packages', href: '/explore?cat=packages' },
     { label: 'Events', href: '/events' },
     { label: 'Restaurants', href: '/restaurants', highlight: true },
+    { label: 'Partner Portal', href: '/partner' },
   ]
 
   const handleShare = () => {

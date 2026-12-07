@@ -31,10 +31,18 @@ import {
   Flame,
   Info,
   ExternalLink,
+  Volume2,
+  ShieldCheck,
+  Luggage,
+  Bike,
+  Leaf,
 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
+import { getRestaurantEnrichment, type RestaurantVibeType } from '@/lib/data/restaurantsData'
+import { useRestaurantStore } from '@/lib/stores/restaurantStore'
+import { LiveCrowdBadge } from '@/components/restaurants/RestaurantLiveCrowd'
 
 export interface RestaurantItem {
   id: string
@@ -352,8 +360,13 @@ export function RestaurantsViewClient() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [selectedRegion, setSelectedRegion] = useState<string>('All')
   const [dietaryFilter, setDietaryFilter] = useState<'all' | 'veg' | 'non-veg'>('all')
+  const [selectedVibe, setSelectedVibe] = useState<'All' | RestaurantVibeType>('All')
+  const [cloakroomOnly, setCloakroomOnly] = useState(false)
+  const [scooterParkingOnly, setScooterParkingOnly] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [savedIds, setSavedIds] = useState<string[]>(['r1', 'r6'])
+
+  const partnerSubmissions = useRestaurantStore((s) => s.partnerSubmissions)
 
   // Modal states
   const [activeMenuRestaurant, setActiveMenuRestaurant] = useState<RestaurantItem | null>(null)
@@ -385,6 +398,63 @@ export function RestaurantsViewClient() {
     r9: 'gunpowder',
   }
 
+  // Merge Admin-VERIFIED partner submissions into the live restaurant catalog
+  const allRestaurants: RestaurantItem[] = useMemo(() => {
+    const verifiedPartners: RestaurantItem[] = partnerSubmissions
+      .filter((p) => p.status === 'approved')
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        category: p.category,
+        categoryLabel: p.categoryLabel,
+        cuisine: ['Goan Coastal', 'Verified Partner'],
+        location: p.address,
+        region: p.region,
+        rating: 4.9,
+        reviewsCount: 1,
+        priceForTwo: '₹1,100',
+        priceRange: '₹₹',
+        isVeg: p.menu.some((m) => m.isVeg),
+        hasNonVeg: p.menu.some((m) => !m.isVeg),
+        featuredOffer: p.acceptsEcoVoucher ? 'Flat 10% Eco Off' : 'Flat 10% Off',
+        image: p.image,
+        logoText: p.name.slice(0, 6).toUpperCase(),
+        logoBg: 'bg-emerald-700 text-white',
+        openingHours: '10:00 AM – 11:30 PM',
+        phone: p.phone,
+        popularDishes: p.menu.slice(0, 3).map((m) => m.name),
+        menu: p.menu.map((m) => ({
+          name: m.name,
+          price: m.price,
+          desc: m.desc,
+          isVeg: m.isVeg,
+        })),
+      }))
+    return [...verifiedPartners, ...RESTAURANTS_DATA]
+  }, [partnerSubmissions])
+
+  const getItemEnrichment = (item: RestaurantItem) => {
+    const partner = partnerSubmissions.find((p) => p.id === item.id)
+    if (partner) {
+      return {
+        vibe: partner.vibe,
+        soundLevelDb: partner.soundLevelDb,
+        trustScore: 99,
+        spamFilteredCount: 0,
+        fssaiLicense: partner.fssaiLicense,
+        isVerified: true,
+        hasLuggageCloakroom: partner.hasLuggageCloakroom,
+        cloakroomLockers: partner.cloakroomLockers,
+        hasScooterParking: partner.hasScooterParking,
+        scooterParkingBays: partner.scooterParkingBays,
+        acceptsEcoVoucher: partner.acceptsEcoVoucher,
+        lat: partner.latitude,
+        lng: partner.longitude,
+      }
+    }
+    return getRestaurantEnrichment(idToSlug[item.id] || item.id, item.category)
+  }
+
   const toggleSave = (r: RestaurantItem) => {
     setSavedIds((prev) => {
       const exists = prev.includes(r.id)
@@ -406,7 +476,7 @@ export function RestaurantsViewClient() {
     setActiveBookingRestaurant(null)
   }
 
-  // Categories inspired by Image 2
+  // Categories including Boutique Cafes
   const categoriesList = [
     { id: 'all', label: 'ALL TYPES', icon: LayoutGrid },
     { id: 'casual', label: 'CASUAL DINING', icon: UtensilsCrossed },
@@ -414,11 +484,13 @@ export function RestaurantsViewClient() {
     { id: 'veg', label: 'PURE VEGETARIAN', icon: Salad },
     { id: 'shack', label: 'BEACH SHACKS', icon: Sun },
     { id: 'multi', label: 'MULTI CUISINE', icon: ChefHat },
+    { id: 'cafe', label: 'BOUTIQUE CAFES', icon: Coffee },
   ]
 
   // Filter logic
   const filteredRestaurants = useMemo(() => {
-    return RESTAURANTS_DATA.filter((item) => {
+    return allRestaurants.filter((item) => {
+      const enrich = getItemEnrichment(item)
       // Category filter
       if (selectedCategory !== 'all' && item.category !== selectedCategory) {
         return false
@@ -434,6 +506,17 @@ export function RestaurantsViewClient() {
       if (dietaryFilter === 'non-veg' && !item.hasNonVeg) {
         return false
       }
+      // Vibe-Radar filter
+      if (selectedVibe !== 'All' && enrich.vibe !== selectedVibe) {
+        return false
+      }
+      // Cloakroom & Scooter Parking filters
+      if (cloakroomOnly && !enrich.hasLuggageCloakroom) {
+        return false
+      }
+      if (scooterParkingOnly && !enrich.hasScooterParking) {
+        return false
+      }
       // Search query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase()
@@ -447,10 +530,20 @@ export function RestaurantsViewClient() {
       }
       return true
     })
-  }, [selectedCategory, selectedRegion, dietaryFilter, searchQuery])
+  }, [
+    allRestaurants,
+    selectedCategory,
+    selectedRegion,
+    dietaryFilter,
+    selectedVibe,
+    cloakroomOnly,
+    scooterParkingOnly,
+    searchQuery,
+    partnerSubmissions,
+  ])
 
   // Featured offers list
-  const featuredOffers = RESTAURANTS_DATA.filter((r) => r.featuredOffer)
+  const featuredOffers = allRestaurants.filter((r) => r.featuredOffer)
 
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-slate-900 pb-20">
@@ -479,7 +572,7 @@ export function RestaurantsViewClient() {
 
       {/* 2. CATEGORY SELECTOR CARDS (Floating rounded cards matching Image 2) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 -mt-10 sm:-mt-12 relative z-20">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 sm:gap-3">
           {categoriesList.map((cat) => {
             const Icon = cat.icon
             const isSelected = selectedCategory === cat.id
@@ -662,6 +755,67 @@ export function RestaurantsViewClient() {
             </div>
           </div>
 
+          {/* Vibe-Radar + Cloakroom & Scooter Parking Filter Row */}
+          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-700 mr-1">
+                <Volume2 className="h-3.5 w-3.5 text-[#EA580C]" /> Vibe-Radar:
+              </span>
+              {(
+                [
+                  'All',
+                  'High-Energy Party',
+                  'Chill Acoustic Lounge',
+                  'Candlelight Romantic',
+                  'Family & Kids-Friendly',
+                ] as const
+              ).map((v) => (
+                <button
+                  key={v}
+                  onClick={() => setSelectedVibe(v)}
+                  className={`px-2.5 py-1.5 text-[11px] font-bold rounded-lg transition-colors ${
+                    selectedVibe === v
+                      ? 'bg-[#EA580C] text-white shadow-sm'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {v === 'All' ? 'All Vibes' : v}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                onClick={() => setCloakroomOnly((p) => !p)}
+                className={`px-2.5 py-1.5 text-[11px] font-bold rounded-lg border flex items-center gap-1.5 transition-colors ${
+                  cloakroomOnly
+                    ? 'bg-sky-50 border-sky-400 text-[#0077B6]'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <Luggage className="h-3.5 w-3.5" />
+                Luggage Cloakroom
+              </button>
+              <button
+                onClick={() => setScooterParkingOnly((p) => !p)}
+                className={`px-2.5 py-1.5 text-[11px] font-bold rounded-lg border flex items-center gap-1.5 transition-colors ${
+                  scooterParkingOnly
+                    ? 'bg-emerald-50 border-emerald-400 text-emerald-700'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <Bike className="h-3.5 w-3.5" />
+                Verified Scooter Parking
+              </button>
+              <Link
+                href="/partner"
+                className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition-colors"
+              >
+                + Restaurant Owner Portal
+              </Link>
+            </div>
+          </div>
+
           {/* Active Filter Badges */}
           {(selectedCategory !== 'all' || selectedRegion !== 'All' || dietaryFilter !== 'all' || searchQuery) && (
             <div className="flex items-center gap-2 flex-wrap pt-1 text-xs text-slate-500">
@@ -735,6 +889,7 @@ export function RestaurantsViewClient() {
               const isSaved = savedIds.includes(restaurant.id)
               const detailSlug = idToSlug[restaurant.id] || restaurant.id
               const detailHref = `/restaurants/${detailSlug}`
+              const enrich = getItemEnrichment(restaurant)
 
               return (
                 <Card
@@ -794,6 +949,9 @@ export function RestaurantsViewClient() {
                   <CardContent className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
                     <div>
                       {/* Name & Veg indicator — clicking name navigates to detail */}
+                      <div className="mb-2">
+                        <LiveCrowdBadge restaurantId={detailSlug} />
+                      </div>
                       <div className="flex items-start justify-between gap-2">
                         <Link href={detailHref}>
                           <h3 className="font-extrabold text-lg text-slate-900 group-hover:text-[#EA580C] transition-colors leading-snug">
@@ -830,6 +988,36 @@ export function RestaurantsViewClient() {
                             {c}
                           </span>
                         ))}
+                      </div>
+
+                      {/* Smart Telemetry: Vibe-Radar, FSSAI Trust Score, Cloakroom & Scooter Parking */}
+                      <div className="flex items-center gap-1.5 flex-wrap mt-2.5">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 text-[#EA580C] border border-orange-200/80">
+                          <Volume2 className="h-3 w-3" />
+                          {enrich.vibe} • {enrich.soundLevelDb} dB
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                          <ShieldCheck className="h-3 w-3" />
+                          {enrich.trustScore}% Trust • FSSAI
+                        </span>
+                        {enrich.hasLuggageCloakroom && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-50 text-[#0077B6] border border-sky-200/80">
+                            <Luggage className="h-3 w-3" />
+                            {enrich.cloakroomLockers} Lockers
+                          </span>
+                        )}
+                        {enrich.hasScooterParking && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200/80">
+                            <Bike className="h-3 w-3" />
+                            {enrich.scooterParkingBays} Scooter Bays
+                          </span>
+                        )}
+                        {enrich.acceptsEcoVoucher && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-lime-50 text-lime-800 border border-lime-200/80">
+                            <Leaf className="h-3 w-3" />
+                            Eco 10%
+                          </span>
+                        )}
                       </div>
 
                       {/* Popular dishes highlight */}

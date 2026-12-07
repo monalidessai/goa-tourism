@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" width="800" height="540">
+  <rect width="800" height="540" fill="#F8FAFC"/>
+  <rect x="18" y="18" width="764" height="504" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="4"/>
+  <rect x="28" y="28" width="744" height="484" rx="8" fill="none" stroke="#86EFAC" stroke-width="1.5"/>
+  <!-- Header Banner -->
+  <rect x="28" y="28" width="744" height="92" rx="6" fill="#14532D"/>
+  <text x="400" y="62" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="900" letter-spacing="1">FOOD SAFETY AND STANDARDS AUTHORITY OF INDIA</text>
+  <text x="400" y="86" text-anchor="middle" fill="#BBF7D0" font-family="Arial, sans-serif" font-size="13" font-weight="700">FORM C — REGISTRATION &amp; HYGIENE CERTIFICATE (STATE OF GOA)</text>
+  <text x="400" y="106" text-anchor="middle" fill="#FDE047" font-family="Arial, sans-serif" font-size="11" font-weight="700">Ministry of Health &amp; Family Welfare, Government of India</text>
+  <!-- Watermark -->
+  <text x="400" y="310" text-anchor="middle" fill="#15803D" opacity="0.06" font-family="Arial, sans-serif" font-size="58" font-weight="900" transform="rotate(-18 400 310)">FSSAI VERIFIED SAMPLE</text>
+  <!-- License Highlight Box -->
+  <rect x="52" y="140" width="696" height="52" rx="8" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="72" y="162" fill="#166534" font-family="Arial, sans-serif" font-size="11" font-weight="700">FSSAI REGISTRATION / LICENSE NUMBER</text>
+  <text x="72" y="183" fill="#0F172A" font-family="Courier New, monospace" font-size="22" font-weight="900">10624001009988</text>
+  <text x="728" y="162" text-anchor="end" fill="#166534" font-family="Arial, sans-serif" font-size="11" font-weight="700">VALID UP TO</text>
+  <text x="728" y="183" text-anchor="end" fill="#15803D" font-family="Arial, sans-serif" font-size="18" font-weight="900">31-03-2028</text>
+  <!-- Details Table -->
+  <text x="56" y="226" fill="#64748B" font-family="Arial, sans-serif" font-size="12" font-weight="700">1. Name of Food Business Operator (FBO):</text>
+  <text x="340" y="226" fill="#0F172A" font-family="Arial, sans-serif" font-size="14" font-weight="800">SUNSET PALMS BEACH SHACK (Rohan Naik)</text>
+  <line x1="52" y1="240" x2="748" y2="240" stroke="#E2E8F0"/>
+  <text x="56" y="268" fill="#64748B" font-family="Arial, sans-serif" font-size="12" font-weight="700">2. Kind of Business:</text>
+  <text x="340" y="268" fill="#0F172A" font-family="Arial, sans-serif" font-size="13" font-weight="700">Food Services — Restaurant &amp; Coastal Beach Shack</text>
+  <line x1="52" y1="282" x2="748" y2="282" stroke="#E2E8F0"/>
+  <text x="56" y="310" fill="#64748B" font-family="Arial, sans-serif" font-size="12" font-weight="700">3. Premises Address:</text>
+  <text x="340" y="310" fill="#0F172A" font-family="Arial, sans-serif" font-size="13" font-weight="700">Plot S-14, Anjuna Cliff Road, Bardez, North Goa 403509</text>
+  <line x1="52" y1="324" x2="748" y2="324" stroke="#E2E8F0"/>
+  <text x="56" y="352" fill="#64748B" font-family="Arial, sans-serif" font-size="12" font-weight="700">4. Hygiene Rating Audit:</text>
+  <text x="340" y="352" fill="#15803D" font-family="Arial, sans-serif" font-size="14" font-weight="900">★★★★★ 5/5 — EXCELLENT HYGIENE COMPLIANT</text>
+  <!-- Stamp & Signature -->
+  <circle cx="130" cy="438" r="46" fill="#DCFCE7" stroke="#15803D" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <text x="130" y="433" text-anchor="middle" fill="#15803D" font-family="Arial, sans-serif" font-size="11" font-weight="900">FSSAI GOA</text>
+  <text x="130" y="449" text-anchor="middle" fill="#166534" font-family="Arial, sans-serif" font-size="10" font-weight="700">ACTIVE 2028</text>
+  <text x="736" y="446" text-anchor="end" fill="#0F172A" font-family="Arial, sans-serif" font-size="13" font-weight="800">Designated Officer (Food Safety), Panaji Goa</text>
+  <text x="736" y="466" text-anchor="end" fill="#64748B" font-family="Arial, sans-serif" font-size="11">Digitally Signed • Sample Verification Proof for Demo</text>
+</svg>

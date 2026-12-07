@@ -1,6 +1,7 @@
 import React from 'react'
+import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Users, MapPin, AlertCircle, MessageSquare, TrendingUp, CheckCircle2, Clock } from 'lucide-react'
+import { Users, MapPin, AlertCircle, MessageSquare, TrendingUp, CheckCircle2, Clock, UtensilsCrossed, ArrowRight } from 'lucide-react'
 
 export const metadata = {
   title: 'Admin Overview — Goa Smart Tourism',
@@ -65,13 +66,32 @@ export default function AdminOverviewPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Platform Administration
-        </h1>
-        <p className="text-sm text-slate-500">
-          Global system health, place listings verification, and user management
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Platform Administration
+          </h1>
+          <p className="text-sm text-slate-500">
+            Global system health, place listings verification, and user management
+          </p>
+        </div>
+
+        {/* Dedicated Restaurants / Dining Approval Bar */}
+        <Link
+          href="/admin/restaurants"
+          className="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#EA580C] to-amber-500 text-white shadow-md hover:opacity-95 transition-opacity self-start sm:self-auto"
+        >
+          <UtensilsCrossed className="h-5 w-5" />
+          <div className="text-left">
+            <span className="text-xs font-black block leading-tight">
+              Restaurants / Dining Approval
+            </span>
+            <span className="text-[10px] text-orange-100 block">
+              Audit FSSAI, PAN, GSTIN, NOC &amp; Photos
+            </span>
+          </div>
+          <ArrowRight className="h-4 w-4 ml-1" />
+        </Link>
       </div>
 
       {/* 4 Stat Cards */}

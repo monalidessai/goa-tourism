@@ -393,6 +393,60 @@ export default function UserHomePage() {
           </div>
         </div>
       </section>
+
+      {/* Section 4: Smart Dining, 2D Floor Plans & Restaurant Partner Suite */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+        <div className="rounded-3xl bg-gradient-to-br from-orange-50 via-amber-50/70 to-sky-50 border border-orange-200/80 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
+          <div className="space-y-2.5 max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EA580C] text-white text-[11px] font-extrabold uppercase tracking-wider">
+              <Sparkles className="h-3 w-3" /> Smart Dining Suite
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              2D Interactive Table Booking, Vibe-Radar &amp; Verified Cloakrooms
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Pick exact tables on live 2D architectural floor plans, check live sound-level dB
+              vibes, verify bills with our AI OCR Scam Scanner, reserve luggage cloakroom lockers
+              &amp; legal scooter parking bays, or onboard your restaurant via 2-stage Excel
+              ingestion.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-bold text-slate-700">
+              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200">
+                🍽️ Interactive SVG Floor Plans
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200">
+                🔊 Live Vibe-Radar (dB)
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200">
+                🧾 AI OCR Bill Scanner
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200">
+                🧳 Cloakroom &amp; Scooter Parking
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200">
+                🌿 Eco Trash-to-Pass 10% Off
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap lg:flex-col gap-2.5 shrink-0">
+            <Link href="/restaurants">
+              <Button className="w-full bg-[#EA580C] hover:bg-[#c2410c] text-white font-bold rounded-xl gap-2">
+                Explore Verified Restaurants
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+            <Link href="/partner/login">
+              <Button
+                variant="outline"
+                className="w-full border-slate-300 bg-white hover:bg-slate-50 text-slate-900 font-bold rounded-xl"
+              >
+                Restaurant Partner Portal →
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

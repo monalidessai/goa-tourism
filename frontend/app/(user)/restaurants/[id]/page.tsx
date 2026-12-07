@@ -39,6 +39,6 @@ export default function SingleRestaurantPage({ params }: Props) {
     notFound()
   }
 
-  return <RestaurantDetailClient restaurant={restaurant} />
+  return <RestaurantDetailClient restaurant={restaurant} requestedSlug={params.id} />
 }
 

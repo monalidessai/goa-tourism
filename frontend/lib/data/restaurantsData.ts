@@ -7,6 +7,7 @@ export interface DishItem {
   isBestseller?: boolean
   category: 'starters' | 'goan' | 'mains' | 'tandoor' | 'desserts' | 'drinks'
   image?: string
+  imageUrl?: string
 }
 
 export interface RestaurantReview {
@@ -1158,4 +1159,183 @@ export function getRestaurantById(id: string): RestaurantDetail | undefined {
     RESTAURANTS_DATA[0]
   )
 }
+
+export type RestaurantVibeType =
+  | 'High-Energy Party'
+  | 'Chill Acoustic Lounge'
+  | 'Candlelight Romantic'
+  | 'Family & Kids-Friendly'
+
+export interface RestaurantEnrichment {
+  vibe: RestaurantVibeType
+  soundLevelDb: number
+  trustScore: number
+  spamFilteredCount: number
+  fssaiLicense: string
+  isVerified: boolean
+  hasLuggageCloakroom: boolean
+  cloakroomLockers: number
+  hasScooterParking: boolean
+  scooterParkingBays: number
+  acceptsEcoVoucher: boolean
+  lat: number
+  lng: number
+}
+
+const ENRICHMENT_MAP: Record<string, RestaurantEnrichment> = {
+  'mos-cafe-panjim-goa': {
+    vibe: 'Chill Acoustic Lounge',
+    soundLevelDb: 54,
+    trustScore: 98,
+    spamFilteredCount: 11,
+    fssaiLicense: '10624001000482',
+    isVerified: true,
+    hasLuggageCloakroom: true,
+    cloakroomLockers: 8,
+    hasScooterParking: true,
+    scooterParkingBays: 14,
+    acceptsEcoVoucher: true,
+    lat: 15.4989,
+    lng: 73.8312,
+  },
+  'dropiet': {
+    vibe: 'High-Energy Party',
+    soundLevelDb: 84,
+    trustScore: 95,
+    spamFilteredCount: 19,
+    fssaiLicense: '10624001001129',
+    isVerified: true,
+    hasLuggageCloakroom: true,
+    cloakroomLockers: 16,
+    hasScooterParking: true,
+    scooterParkingBays: 30,
+    acceptsEcoVoucher: true,
+    lat: 15.5181,
+    lng: 73.7626,
+  },
+  'fortunes-feast': {
+    vibe: 'Family & Kids-Friendly',
+    soundLevelDb: 58,
+    trustScore: 97,
+    spamFilteredCount: 8,
+    fssaiLicense: '10624001002310',
+    isVerified: true,
+    hasLuggageCloakroom: false,
+    cloakroomLockers: 0,
+    hasScooterParking: true,
+    scooterParkingBays: 20,
+    acceptsEcoVoucher: true,
+    lat: 15.4922,
+    lng: 73.8278,
+  },
+  '1961-fontainhas': {
+    vibe: 'Candlelight Romantic',
+    soundLevelDb: 48,
+    trustScore: 99,
+    spamFilteredCount: 6,
+    fssaiLicense: '10624001003194',
+    isVerified: true,
+    hasLuggageCloakroom: true,
+    cloakroomLockers: 6,
+    hasScooterParking: true,
+    scooterParkingBays: 10,
+    acceptsEcoVoucher: true,
+    lat: 15.4976,
+    lng: 73.8325,
+  },
+  'curlies-anjuna': {
+    vibe: 'High-Energy Party',
+    soundLevelDb: 89,
+    trustScore: 93,
+    spamFilteredCount: 34,
+    fssaiLicense: '10624001004501',
+    isVerified: true,
+    hasLuggageCloakroom: true,
+    cloakroomLockers: 22,
+    hasScooterParking: true,
+    scooterParkingBays: 45,
+    acceptsEcoVoucher: true,
+    lat: 15.5731,
+    lng: 73.7402,
+  },
+}
+
+export function getRestaurantEnrichment(
+  id: string,
+  category?: string
+): RestaurantEnrichment {
+  const key = id.toLowerCase()
+  for (const [k, val] of Object.entries(ENRICHMENT_MAP)) {
+    if (key.includes(k) || k.includes(key)) return val
+  }
+
+  // Deterministic fallback based on category
+  if (category === 'shack') {
+    return {
+      vibe: 'High-Energy Party',
+      soundLevelDb: 82,
+      trustScore: 94,
+      spamFilteredCount: 14,
+      fssaiLicense: '10624001005892',
+      isVerified: true,
+      hasLuggageCloakroom: true,
+      cloakroomLockers: 14,
+      hasScooterParking: true,
+      scooterParkingBays: 28,
+      acceptsEcoVoucher: true,
+      lat: 15.5553,
+      lng: 73.7517,
+    }
+  }
+  if (category === 'fine') {
+    return {
+      vibe: 'Candlelight Romantic',
+      soundLevelDb: 49,
+      trustScore: 98,
+      spamFilteredCount: 7,
+      fssaiLicense: '10624001006411',
+      isVerified: true,
+      hasLuggageCloakroom: true,
+      cloakroomLockers: 10,
+      hasScooterParking: true,
+      scooterParkingBays: 18,
+      acceptsEcoVoucher: true,
+      lat: 15.5912,
+      lng: 73.7691,
+    }
+  }
+  if (category === 'cafe') {
+    return {
+      vibe: 'Chill Acoustic Lounge',
+      soundLevelDb: 55,
+      trustScore: 97,
+      spamFilteredCount: 9,
+      fssaiLicense: '10624001007203',
+      isVerified: true,
+      hasLuggageCloakroom: true,
+      cloakroomLockers: 8,
+      hasScooterParking: true,
+      scooterParkingBays: 12,
+      acceptsEcoVoucher: true,
+      lat: 15.5889,
+      lng: 73.7673,
+    }
+  }
+  return {
+    vibe: 'Family & Kids-Friendly',
+    soundLevelDb: 60,
+    trustScore: 96,
+    spamFilteredCount: 12,
+    fssaiLicense: '10624001008155',
+    isVerified: true,
+    hasLuggageCloakroom: false,
+    cloakroomLockers: 0,
+    hasScooterParking: true,
+    scooterParkingBays: 16,
+    acceptsEcoVoucher: true,
+    lat: 15.4909,
+    lng: 73.8278,
+  }
+}
+
 

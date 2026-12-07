@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
-import { Loader2, Mail, Lock, Store, Phone, User, Eye, EyeOff } from 'lucide-react'
+import { Loader2, Mail, Lock, Store, Phone, User, Eye, EyeOff, UtensilsCrossed } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -34,6 +34,7 @@ export function RegisterPartnerForm() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
   const [showPw, setShowPw] = useState(false)
+  const [partnerDomain, setPartnerDomain] = useState<'place' | 'restaurant' | 'activity' | 'package'>('restaurant')
 
   const {
     register,
@@ -55,6 +56,7 @@ export function RegisterPartnerForm() {
           // This metadata tells the DB trigger to assign place_incharge role
           data: {
             role: 'place_incharge',
+            partner_domain: partnerDomain,
             full_name: values.ownerName,
             business_name: values.businessName,
             phone: values.phone,
@@ -69,7 +71,8 @@ export function RegisterPartnerForm() {
 
       if (data.user) {
         toast.success(`Welcome, ${values.ownerName}! Your partner account is ready.`)
-        window.location.href = '/place/dashboard'
+        window.location.href =
+          partnerDomain === 'restaurant' ? '/place/dashboard?tab=restaurant' : '/place/dashboard'
       } else {
         toast.info('Please check your email to confirm your account.')
       }
@@ -83,6 +86,36 @@ export function RegisterPartnerForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-4">
+      {/* Partner Domain Selection */}
+      <div className="space-y-1.5">
+        <Label>Select Your Business Domain</Label>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { id: 'place' as const, label: 'Option A: Place / Attraction' },
+            { id: 'restaurant' as const, label: 'Option B: Restaurant & Shack' },
+            { id: 'activity' as const, label: 'Option C: Water Sports' },
+            { id: 'package' as const, label: 'Option D: Tour Packages' },
+          ].map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setPartnerDomain(opt.id)}
+              className={`p-2.5 rounded-xl border text-left text-xs font-bold transition-all flex items-center gap-1.5 ${
+                partnerDomain === opt.id
+                  ? 'border-[#EA580C] bg-orange-50 text-[#EA580C] ring-1 ring-orange-200'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {opt.id === 'restaurant' ? (
+                <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" />
+              ) : (
+                <Store className="h-3.5 w-3.5 shrink-0" />
+              )}
+              <span className="truncate">{opt.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
       {/* Business Name */}
       <div className="space-y-1.5">
         <Label htmlFor="businessName">Business / Venue Name</Label>

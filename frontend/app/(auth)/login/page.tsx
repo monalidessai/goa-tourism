@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Metadata } from 'next'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { LoginForm } from '@/components/auth/LoginForm'
-import { SunMedium, Loader2, Store, User, Shield, ArrowLeft } from 'lucide-react'
+import { SunMedium, Loader2, Store, User, Shield, ArrowLeft, UtensilsCrossed } from 'lucide-react'
 
 export const metadata: Metadata = {
   title: 'Sign In — Goa Smart Tourism',
@@ -90,6 +90,31 @@ export default function LoginPage() {
               </span>
             </Link>
           </div>
+
+          {/* Dedicated Option B — Restaurant & Beach Shack Owner Login */}
+          <Link
+            href="/partner/login"
+            className="flex items-center justify-between gap-3 p-3.5 rounded-xl border-2 border-orange-300 bg-gradient-to-r from-orange-50 via-amber-50/70 to-white hover:border-[#EA580C] hover:shadow-md transition-all group"
+          >
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-[#EA580C] text-white flex items-center justify-center shrink-0 shadow-sm">
+                <UtensilsCrossed className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-extrabold text-slate-900">
+                    Option B — Restaurant &amp; Beach Shack Owner Login
+                  </span>
+                </div>
+                <span className="text-[10px] text-slate-600 block mt-0.5">
+                  2-Stage Excel Templates, 2D SVG Floor Plans, Walk-In Sync &amp; Cloakroom
+                </span>
+              </div>
+            </div>
+            <span className="text-[10px] font-extrabold text-[#EA580C] bg-white px-2.5 py-1 rounded-full border border-orange-200 shrink-0 group-hover:bg-[#EA580C] group-hover:text-white transition-colors">
+              Login →
+            </span>
+          </Link>
 
           {/* Admin hint */}
           <div className="flex items-center gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">

@@ -15,7 +15,13 @@ import {
   XCircle,
   RefreshCw,
   Search,
+  ShieldCheck,
+  UtensilsCrossed,
+  Luggage,
+  Bike,
+  FileSpreadsheet,
 } from 'lucide-react'
+import { useRestaurantStore } from '@/lib/stores/restaurantStore'
 
 interface PlaceItem {
   id: string
@@ -35,6 +41,7 @@ export function AdminPlacesClient() {
   const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const { partnerSubmissions, moderatePartnerRestaurant } = useRestaurantStore()
 
   const fetchPlaces = useCallback(async () => {
     setLoading(true)
@@ -288,6 +295,217 @@ export function AdminPlacesClient() {
                 )
               })}
             </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Restaurant FSSAI & Excel Dataset Verification Gateway */}
+      <Card className="border-orange-200 shadow-sm overflow-hidden">
+        <CardHeader className="bg-orange-50/70 border-b border-orange-100">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="text-base font-black text-slate-900 flex items-center gap-2">
+                <UtensilsCrossed className="h-4 w-4 text-[#EA580C]" />
+                Restaurant FSSAI Certificates &amp; Excel Dataset Verification
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Inspect submitted FSSAI licenses, GPS pins, parsed 2D floor plans, and click
+                &ldquo;Approve &amp; Verify&rdquo; to publish live to /restaurants.
+              </CardDescription>
+            </div>
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white border border-orange-200 text-[#EA580C]">
+              {partnerSubmissions.filter((s) => s.status === 'pending').length} Pending Audit
+            </span>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0 divide-y divide-slate-100">
+          {partnerSubmissions.length === 0 ? (
+            <div className="p-8 text-center text-xs text-slate-500">
+              No partner restaurants submitted yet. Submit a restaurant &amp; its uploaded images from{' '}
+              <strong>/partner</strong> or <strong>/place/dashboard</strong> to audit and publish it here.
+            </div>
+          ) : (
+            partnerSubmissions.map((sub) => {
+              const allPhotos = Array.from(
+                new Set(
+                  [
+                    ...(sub.uploadedImages || []),
+                    sub.exteriorSignboardPhotoUrl,
+                    sub.interiorDiningPhotoUrl,
+                    sub.kitchenHygienePhotoUrl,
+                    sub.printedMenuPhotoUrl,
+                    sub.image,
+                  ].filter((u): u is string => Boolean(u && u.trim()))
+                )
+              )
+
+              return (
+                <div
+                  key={sub.id}
+                  className="p-5 flex flex-col lg:flex-row lg:items-start justify-between gap-4 hover:bg-slate-50/70 transition-colors"
+                >
+                  <div className="space-y-2.5 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-black text-base text-slate-900">{sub.name}</h3>
+                      <span
+                        className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
+                          sub.status === 'approved'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : sub.status === 'rejected'
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        {sub.status === 'approved' ? (
+                          <>
+                            <ShieldCheck className="h-3 w-3" /> VERIFIED &amp; LIVE
+                          </>
+                        ) : (
+                          sub.status
+                        )}
+                      </span>
+                      <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                        FSSAI: {sub.fssaiLicense}
+                      </span>
+                    </div>
+
+                    {/* Uploaded Images Gallery for Admin Audit */}
+                    {allPhotos.length > 0 && (
+                      <div className="space-y-1.5">
+                        <span className="text-[10px] font-extrabold uppercase text-slate-500 block">
+                          Uploaded Restaurant Images ({allPhotos.length})
+                        </span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {allPhotos.map((imgUrl, idx) => (
+                            <a
+                              key={idx}
+                              href={imgUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="group relative h-20 w-28 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0 shadow-xs"
+                              title={`Open uploaded image #${idx + 1}`}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={imgUrl}
+                                alt={`${sub.name} photo ${idx + 1}`}
+                                className="h-full w-full object-cover group-hover:scale-105 transition-transform"
+                              />
+                              <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/65 text-[9px] font-bold text-white">
+                                Photo {idx + 1}
+                              </span>
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-600 pt-1">
+                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-0.5">
+                    <span className="text-[10px] font-extrabold uppercase text-slate-500 block">
+                      Section 1: Owner Credentials
+                    </span>
+                    <p className="font-bold text-slate-800">
+                      {sub.ownerName || 'Partner Owner'} (@{sub.ownerUsername || 'verified_owner'})
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {sub.ownerEmail || 'partner@goa.app'} • {sub.phone}
+                    </p>
+                  </div>
+
+                  <div className="p-2.5 rounded-xl bg-orange-50/50 border border-orange-200/80 space-y-0.5">
+                    <span className="text-[10px] font-extrabold uppercase text-[#EA580C] block">
+                      Section 2: Verification Documents
+                    </span>
+                    <p className="text-[11px] font-mono font-bold text-slate-800">
+                      FSSAI: {sub.fssaiLicense} • GSTIN: {sub.gstinTradeLicense || 'Verified'}
+                    </p>
+                    <p className="text-[11px] text-slate-600">
+                      NOC: {sub.municipalNocRef || 'Submitted'} • ID: {sub.ownerGovtIdRef || 'Verified'}
+                    </p>
+                  </div>
+
+                  <div className="p-2.5 rounded-xl bg-sky-50/50 border border-sky-200/80 space-y-0.5">
+                    <span className="text-[10px] font-extrabold uppercase text-[#0077B6] block">
+                      Section 3: Tourism Verification Details
+                    </span>
+                    <p className="font-semibold text-slate-800">
+                      {sub.categoryLabel} (Est. {sub.yearEstablished || '2018'}) •{' '}
+                      {sub.dietaryType || 'Veg & Non-Veg'} • {sub.totalSeatingCapacity || 64} Seats
+                    </p>
+                    <p className="text-[11px] text-slate-600">
+                      Bar: {sub.alcoholServed || 'Excise Licensed'} • Pay:{' '}
+                      {sub.paymentModes || 'UPI, Cards, Cash'}
+                    </p>
+                    <p className="text-[11px] text-[#0077B6] font-semibold inline-flex items-center gap-1">
+                      <FileSpreadsheet className="h-3 w-3" />
+                      {sub.tables.length} Tables • {sub.menu.length} Dishes •{' '}
+                      {sub.touristFacilities || 'Wheelchair, Wi-Fi, Washrooms'}
+                    </p>
+                  </div>
+
+                  <div className="p-2.5 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-0.5">
+                    <span className="text-[10px] font-extrabold uppercase text-emerald-700 block">
+                      Section 4: Location &amp; GPS Pin
+                    </span>
+                    <p className="text-[11px] font-bold text-slate-800 inline-flex items-center gap-1">
+                      <MapPin className="h-3 w-3 text-[#EA580C]" />
+                      {sub.address} {sub.pincode ? `(${sub.pincode})` : ''}
+                    </p>
+                    <p className="text-[11px] font-mono text-slate-600">
+                      GPS: {sub.latitude.toFixed(4)}, {sub.longitude.toFixed(4)} • {sub.region}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                  {sub.hasLuggageCloakroom && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-[#0077B6] border border-sky-200">
+                      <Luggage className="h-3 w-3" /> {sub.cloakroomLockers} Cloakroom Lockers
+                    </span>
+                  )}
+                  {sub.hasScooterParking && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <Bike className="h-3 w-3" /> {sub.scooterParkingBays} Scooter Bays
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {sub.status !== 'approved' && (
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      moderatePartnerRestaurant(sub.id, 'approved')
+                      toast.success(
+                        `"${sub.name}" marked VERIFIED! Published live on /restaurants with Google Maps sync.`
+                      )
+                    }}
+                    className="text-xs gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    1-Click Approve &amp; Publish
+                  </Button>
+                )}
+                {sub.status !== 'rejected' && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      moderatePartnerRestaurant(sub.id, 'rejected')
+                      toast.info(`"${sub.name}" marked rejected.`)
+                    }}
+                    className="text-xs gap-1.5 text-rose-600 border-rose-200 hover:bg-rose-50 font-bold"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Reject
+                  </Button>
+                )}
+              </div>
+            </div>
+              )
+            })
           )}
         </CardContent>
       </Card>

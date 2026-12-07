@@ -29,11 +29,14 @@ import {
   Layers,
   Bike,
   Flame,
+  QrCode,
+  Leaf,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { createClient } from '@/lib/supabase/client'
 import { useAuthStore } from '@/lib/stores/authStore'
+import { useRestaurantStore } from '@/lib/stores/restaurantStore'
 import { toast } from 'sonner'
 import { RestaurantsViewClient } from '@/components/restaurants/RestaurantsViewClient'
 
@@ -49,6 +52,14 @@ interface Place {
 
 export function TouristDashboardClient() {
   const { user } = useAuthStore()
+  const {
+    bookedPasses,
+    ecoVoucherPercent,
+    ecoCleanupsCount,
+    claimEcoCleanupReward,
+    partnerSubmissions,
+  } = useRestaurantStore()
+  const approvedPartnerRestaurants = partnerSubmissions.filter((s) => s.status === 'approved')
   const [activeTab, setActiveTab] = useState<'overview' | 'restaurants' | 'itinerary' | 'saved'>('overview')
   const [places, setPlaces] = useState<Place[]>([])
   const [loadingPlaces, setLoadingPlaces] = useState(true)
@@ -748,6 +759,177 @@ export function TouristDashboardClient() {
           </div>
 
           {/* Safety & Assistance helpline */}
+          {/* Verified Partner Restaurants (Reflects ONLY submitted & Admin-approved restaurant name + ALL uploaded images) */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
+                  <UtensilsCrossed className="h-5 w-5 text-[#EA580C]" />
+                  Verified Partner Restaurants &amp; Uploaded Gallery
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Approved restaurants submitted by partners appear here with their exact name and all uploaded photos
+                </p>
+              </div>
+              <Link href="/restaurants" className="text-xs font-bold text-[#EA580C] hover:underline">
+                View All Restaurants →
+              </Link>
+            </div>
+
+            {approvedPartnerRestaurants.length === 0 ? (
+              <div className="p-6 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-500">
+                No partner restaurants verified yet. Submit a restaurant in{' '}
+                <Link href="/partner" className="text-[#EA580C] font-bold underline">
+                  /partner
+                </Link>{' '}
+                and approve it in{' '}
+                <Link href="/admin/places" className="text-[#0077B6] font-bold underline">
+                  /admin/places
+                </Link>{' '}
+                to see its name and all uploaded images reflected here.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {approvedPartnerRestaurants.map((rest) => {
+                  const gallery = Array.from(
+                    new Set(
+                      [
+                        ...(rest.uploadedImages || []),
+                        rest.exteriorSignboardPhotoUrl,
+                        rest.interiorDiningPhotoUrl,
+                        rest.kitchenHygienePhotoUrl,
+                        rest.printedMenuPhotoUrl,
+                        rest.image,
+                      ].filter((u): u is string => Boolean(u && u.trim()))
+                    )
+                  )
+
+                  return (
+                    <Card
+                      key={rest.id}
+                      className="rounded-2xl border-orange-200 bg-white overflow-hidden shadow-sm"
+                    >
+                      <CardContent className="p-5 space-y-4">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h3 className="text-lg font-black text-slate-900">{rest.name}</h3>
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">
+                                <ShieldCheck className="h-3 w-3" /> VERIFIED • FSSAI {rest.fssaiLicense}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                              <MapPin className="h-3.5 w-3.5 text-[#EA580C]" />
+                              {rest.address} • {rest.region}
+                            </p>
+                          </div>
+                          <Link href={`/restaurants/${rest.slug}`}>
+                            <Button
+                              size="sm"
+                              className="bg-[#EA580C] hover:bg-[#c2410c] text-white text-xs font-bold rounded-xl"
+                            >
+                              Book Table &amp; Menu →
+                            </Button>
+                          </Link>
+                        </div>
+
+                        {/* ALL Uploaded Place Images + Menu Card Images + Menu Dishes with Images */}
+                        <div className="space-y-3">
+                          <div className="space-y-1.5">
+                            <span className="text-[11px] font-bold text-[#0077B6] uppercase">
+                              Restaurant Place Images ({(rest.placeImages?.length ? rest.placeImages : gallery).length})
+                            </span>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                              {(rest.placeImages?.length ? rest.placeImages : gallery).map((imgUrl, idx) => (
+                                <a
+                                  key={idx}
+                                  href={imgUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="group relative h-28 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 block"
+                                >
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={imgUrl}
+                                    alt={`${rest.name} place photo ${idx + 1}`}
+                                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                  />
+                                  <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/65 text-[10px] font-bold text-white">
+                                    Place #{idx + 1}
+                                  </span>
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+
+                          {(rest.menuCardImages && rest.menuCardImages.length > 0) && (
+                            <div className="space-y-1.5">
+                              <span className="text-[11px] font-bold text-[#EA580C] uppercase">
+                                Printed Menu Card Images ({rest.menuCardImages.length})
+                              </span>
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                {rest.menuCardImages.map((imgUrl, idx) => (
+                                  <a
+                                    key={idx}
+                                    href={imgUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="group relative h-24 rounded-xl overflow-hidden border border-orange-200 bg-slate-100 block"
+                                  >
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                      src={imgUrl}
+                                      alt={`${rest.name} menu card ${idx + 1}`}
+                                      className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                    />
+                                    <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/65 text-[10px] font-bold text-white">
+                                      Menu #{idx + 1}
+                                    </span>
+                                  </a>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {rest.menu.length > 0 && (
+                            <div className="space-y-1.5">
+                              <span className="text-[11px] font-bold text-slate-600 uppercase">
+                                Featured Menu Items ({rest.menu.length} Dishes) • {rest.tables.length} Live Tables
+                              </span>
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                {rest.menu.slice(0, 6).map((dish) => (
+                                  <div
+                                    key={dish.id}
+                                    className="p-2 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center gap-2.5"
+                                  >
+                                    {dish.image && (
+                                      // eslint-disable-next-line @next/next/no-img-element
+                                      <img
+                                        src={dish.image}
+                                        alt={dish.name}
+                                        className="h-12 w-14 rounded-lg object-cover border border-slate-200 shrink-0"
+                                      />
+                                    )}
+                                    <div className="min-w-0">
+                                      <p className="text-xs font-extrabold text-slate-900 truncate">
+                                        {dish.isVeg ? '🟢' : '🔴'} {dish.name}
+                                      </p>
+                                      <p className="text-[11px] font-bold text-[#EA580C]">₹{dish.price}</p>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="p-5 rounded-2xl bg-orange-50 border border-orange-200 space-y-2">
               <span className="text-[10px] font-bold text-orange-800 bg-orange-200/80 px-2 py-0.5 rounded uppercase">
@@ -895,6 +1077,99 @@ export function TouristDashboardClient() {
           </div>
         </div>
       )}
+
+      {/* 7. OFFLINE RESTAURANT PASSES & ECO-TOURISM TRASH-TO-PASS LEDGER */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
+        {/* Offline Booked Restaurant Passes */}
+        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
+                <QrCode className="h-4 w-4 text-[#EA580C]" />
+                Offline Booked Dining Passes
+              </h3>
+              <p className="text-xs text-slate-500">
+                Cached locally for zero-signal scanning at beach shacks &amp; cafes
+              </p>
+            </div>
+            <Link
+              href="/restaurants"
+              className="text-xs font-bold text-[#EA580C] hover:underline"
+            >
+              Book Table →
+            </Link>
+          </div>
+
+          {bookedPasses.length === 0 ? (
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">
+              No restaurant passes booked yet. Reserve a table on any restaurant page to save your
+              offline QR pass here.
+            </div>
+          ) : (
+            <div className="space-y-2.5 max-h-64 overflow-y-auto">
+              {bookedPasses.map((pass) => (
+                <div
+                  key={pass.passId}
+                  className="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/50 flex items-center justify-between gap-3"
+                >
+                  <div className="space-y-0.5">
+                    <span className="font-mono text-[11px] font-extrabold text-emerald-800 bg-white px-2 py-0.5 rounded border border-emerald-200">
+                      {pass.passId}
+                    </span>
+                    <p className="text-sm font-black text-slate-900 mt-1">{pass.restaurantName}</p>
+                    <p className="text-xs text-slate-600">
+                      {pass.date} • {pass.time} • {pass.guests} Guests • {pass.seatingPreference}
+                    </p>
+                    {pass.preOrderItems.length > 0 && (
+                      <p className="text-[11px] font-bold text-[#EA580C]">
+                        Pre-ordered {pass.preOrderItems.length} dish(es) • Est. ₹{pass.preOrderTotal}
+                      </p>
+                    )}
+                  </div>
+                  <div className="h-12 w-12 rounded-xl bg-white border border-emerald-200 flex items-center justify-center shrink-0">
+                    <QrCode className="h-8 w-8 text-slate-900" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Eco-Tourism Clean Beach Reward Ledger (Trash-to-Pass) */}
+        <div className="bg-gradient-to-br from-emerald-50 via-teal-50/70 to-white rounded-3xl p-5 sm:p-6 border border-emerald-200 flex flex-col justify-between gap-4">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase">
+              <Leaf className="h-3 w-3" /> Eco-Tourism Trash-to-Pass Ledger
+            </span>
+            <h3 className="text-base font-black text-slate-900">
+              Active Dining Reward: {ecoVoucherPercent}% Off Partner Cafes
+            </h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Verified beach waste disposals logged: <strong>{ecoCleanupsCount} cleanups</strong>.
+              Your {ecoVoucherPercent}% Eco Voucher can be toggled directly inside any partner
+              restaurant&apos;s Menu &amp; Bill Calculator!
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                claimEcoCleanupReward()
+                toast.success('Beach cleanup verified! 10% Eco Trash-to-Pass dining voucher active.')
+              }}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl"
+            >
+              + Log Verified Beach Cleanup
+            </Button>
+            <Link href="/restaurants">
+              <Button variant="outline" size="sm" className="text-xs font-bold rounded-xl bg-white">
+                Redeem at Partner Restaurants →
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
